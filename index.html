@@ -36,8 +36,8 @@ code{font-size:16px;letter-spacing:2px}
 <main id="app"></main>
 <script>
 let L=(navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en';
-const T={en:{name:'Secret Santa',groups:'Groups',newG:'New group',copyLink:'Copy link',copied:'Copied!',back:'← Back',link:'Open the link your organizer sent you.',remove:'Remove',setupH:'Set up the draw',evName:'Group name',evNote:'Budget, date, place (optional)',names:'Participants (one per line, at least 3)',excl:'Who shouldn’t get each other? (one pair per line, e.g. Ana, Rui)',drawBtn:'Draw names',min:'You need at least 3 names.',fail:'No valid draw found with those exclusions.',codesH:'Personal codes',warn:'Send each person their code privately now. After you continue, the codes are hidden and can’t be shown again.',copyAll:'Copy all',add:'Continue',jsonH:'Last step: update groups.json',jsonHow:'Copy this text and paste it over the whole content of groups.json on GitHub, then commit. The site updates in a minute or two.',copyJson:'Copy groups.json',who:'Who are you?',code:'Your code (4 digits)',reveal:'Reveal',gives:'You give a gift to',wrong:'Wrong code, try again.',hide:'Hide'},
-pt:{name:'Amigo Secreto',groups:'Grupos',newG:'Novo grupo',copyLink:'Copiar link',copied:'Copiado!',back:'← Voltar',link:'Abre o link que o organizador te enviou.',remove:'Remover',setupH:'Preparar o sorteio',evName:'Nome do grupo',evNote:'Orçamento, data, local (opcional)',names:'Participantes (um por linha, mínimo 3)',excl:'Quem não deve tirar quem? (um par por linha, ex.: Ana, Rui)',drawBtn:'Sortear',min:'Precisas de pelo menos 3 nomes.',fail:'Não encontrei um sorteio válido com essas exclusões.',codesH:'Códigos pessoais',warn:'Envia agora a cada pessoa o seu código em privado. Depois de continuares, os códigos ficam escondidos e não voltam a aparecer.',copyAll:'Copiar tudo',add:'Continuar',jsonH:'Último passo: atualizar o groups.json',jsonHow:'Copia este texto e cola-o por cima de todo o conteúdo do groups.json no GitHub, e faz commit. O site atualiza em um ou dois minutos.',copyJson:'Copiar groups.json',who:'Quem és tu?',code:'O teu código (4 dígitos)',reveal:'Descobrir',gives:'Vais oferecer um presente a',wrong:'Código errado, tenta outra vez.',hide:'Esconder'}};
+const T={en:{name:'Secret Santa',groups:'Groups',newG:'New group',copyLink:'Copy link',copied:'Copied!',back:'← Back',link:'Open the link your organizer sent you.',remove:'Remove',setupH:'Set up the draw',evName:'Group name',evNote:'Budget, date, place (optional)',names:'Participants (one per line, at least 3)',excl:'Who shouldn’t get each other? (one pair per line, e.g. Ana, Rui)',drawBtn:'Draw names',min:'You need at least 3 names.',fail:'No valid draw found with those exclusions.',codesH:'Personal codes',warn:'Send each person their code privately now. After you continue, the codes stay saved only in this browser, under Groups → Codes.',codes:'Codes',nocodes:'No codes saved in this browser for this group.',copyAll:'Copy all',add:'Continue',jsonH:'Last step: update groups.json',jsonHow:'Copy this text and paste it over the whole content of groups.json on GitHub, then commit. The site updates in a minute or two.',copyJson:'Copy groups.json',who:'Who are you?',code:'Your code (4 digits)',reveal:'Reveal',gives:'You give a gift to',wrong:'Wrong code, try again.',hide:'Hide'},
+pt:{name:'Amigo Secreto',groups:'Grupos',newG:'Novo grupo',copyLink:'Copiar link',copied:'Copiado!',back:'← Voltar',link:'Abre o link que o organizador te enviou.',remove:'Remover',setupH:'Preparar o sorteio',evName:'Nome do grupo',evNote:'Orçamento, data, local (opcional)',names:'Participantes (um por linha, mínimo 3)',excl:'Quem não deve tirar quem? (um par por linha, ex.: Ana, Rui)',drawBtn:'Sortear',min:'Precisas de pelo menos 3 nomes.',fail:'Não encontrei um sorteio válido com essas exclusões.',codesH:'Códigos pessoais',warn:'Envia agora a cada pessoa o seu código em privado. Depois de continuares, os códigos ficam guardados só neste navegador, em Grupos → Códigos.',codes:'Códigos',nocodes:'Não há códigos guardados neste navegador para este grupo.',copyAll:'Copiar tudo',add:'Continuar',jsonH:'Último passo: atualizar o groups.json',jsonHow:'Copia este texto e cola-o por cima de todo o conteúdo do groups.json no GitHub, e faz commit. O site atualiza em um ou dois minutos.',copyJson:'Copiar groups.json',who:'Quem és tu?',code:'O teu código (4 dígitos)',reveal:'Descobrir',gives:'Vais oferecer um presente a',wrong:'Código errado, tenta outra vez.',hide:'Esconder'}};
 const t=k=>T[L][k];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -45,7 +45,10 @@ const enc=new TextEncoder();
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'group';
-let G=[],W=[],dirty=false,draft=null,adding=false,loaded=false;
+let G=[],W=[],dirty=false,draft=null,adding=false,loaded=false,shown=null;
+const getC=()=>{try{return JSON.parse(localStorage.getItem('ss-codes')||'{}')}catch(e){return{}}};
+const setC=o=>{try{localStorage.setItem('ss-codes',JSON.stringify(o))}catch(e){}};
+function codesView(id){const c=getC()[id],g=W.find(x=>x.id===id);if(!g)return'';return `<p class="muted"><b>${esc(g.title||id)} · ${t('codes')}</b></p>`+(c?`<ul class="codes">${g.names.map(n=>`<li><b>${esc(n)}</b><code>${c[n]||'—'}</code></li>`).join('')}</ul><button data-cc="${id}">${t('copyAll')}</button>`:`<p class="muted">${t('nocodes')}</p>`)}
 async function key(n,p,salt){const m=await crypto.subtle.importKey('raw',enc.encode(n.trim().toLowerCase()+'|'+p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(salt),iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(n,p,salt,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(n,p,salt),enc.encode(txt));return [b64(iv),b64(ct)]}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -68,7 +71,7 @@ function admin(){
   if(draft)return `<section class="card"><h2>${t('codesH')}</h2><ul class="codes">${draft.names.map(n=>`<li><b>${esc(n)}</b><code>${draft.pins[n]}</code></li>`).join('')}</ul><button id="copy">${t('copyAll')}</button><p class="muted">${t('warn')}</p><button id="add" class="pri">${t('add')}</button></section>`;
   if(adding)return `<section class="card"><h2>${t('setupH')}</h2><label>${t('evName')}<input id="ti" value="Secret Santa 2026"></label><label>${t('evNote')}<input id="no"></label><label>${t('names')}<textarea id="nm" rows="6"></textarea></label><label>${t('excl')}<textarea id="ex" rows="3"></textarea></label><button id="go" class="pri">${t('drawBtn')}</button><button id="cancel" class="ghost">${t('back')}</button><p id="msg" class="err"></p></section>`;
   return (dirty?`<section class="card"><h2>${t('jsonH')}</h2><p class="muted">${t('jsonHow')}</p><textarea rows="6" readonly>${esc(JSON.stringify({groups:W}))}</textarea><button id="cj" class="pri">${t('copyJson')}</button></section>`:'')
-   +`<section class="card"><h2>${t('groups')}</h2>${W.length?`<ul class="codes">${W.map(x=>`<li><b>${esc(x.title||x.id)}</b><span><button data-l="${x.id}">${t('copyLink')}</button><button data-r="${x.id}" class="ghost">${t('remove')}</button></span></li>`).join('')}</ul>`:''}<button id="new" class="pri">${t('newG')}</button></section>`;
+   +`<section class="card"><h2>${t('groups')}</h2>${W.length?`<ul class="codes">${W.map(x=>`<li><b>${esc(x.title||x.id)}</b><span><button data-c="${x.id}">${t('codes')}</button><button data-l="${x.id}">${t('copyLink')}</button><button data-r="${x.id}" class="ghost">${t('remove')}</button></span></li>`).join('')}</ul>`:''}${shown?codesView(shown):''}<button id="new" class="pri">${t('newG')}</button></section>`;
 }
 function revealCard(g){
   return `<section class="card"><label>${t('who')}<select id="sel"><option value="">—</option>${g.names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><label>${t('code')}<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="rev" class="pri">${t('reveal')}</button><div id="res" aria-live="polite"></div></section>`;
@@ -82,6 +85,8 @@ function wire(g){
   on('#copy',e=>copy(draft.names.map(n=>n+': '+draft.pins[n]).join('\n'),e.target));
   on('#cj',e=>copy(JSON.stringify({groups:W}),e.target));
   document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>copy(url(b.dataset.l),b));
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{shown=shown===b.dataset.c?null:b.dataset.c;render()});
+  document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const c=getC()[b.dataset.cc]||{};copy(Object.keys(c).map(n=>n+': '+c[n]).join('\n'),b)});
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{W=W.filter(x=>x.id!==b.dataset.r);dirty=true;render()});
 }
 function doDraw(){
@@ -102,6 +107,7 @@ function doDraw(){
 async function addGroup(){
   const salt=b64(crypto.getRandomValues(new Uint8Array(16)));const blobs={};
   for(const n of draft.names)blobs[n]=await seal(n,draft.pins[n],salt,draft.pairs[n]);
+  const c=getC();c[draft.id]=draft.pins;setC(c);
   W=[...W,{id:draft.id,title:draft.title,note:draft.note,salt,names:draft.names,blobs}];
   draft=null;adding=false;dirty=true;render();
 }
