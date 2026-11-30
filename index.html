@@ -6,32 +6,49 @@
 <title>Secret Santa</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#fbf6ef;--card:#fff;--ink:#2b2320;--muted:#7a6d65;--pri:#c0392b;--pri-ink:#fff;--line:#e8ddd0;--err:#b42318;
+:root{--bg:#f7f1e8;--bg2:#dcebe2;--card:#fffdf9;--ink:#2b2320;--muted:#7a6d65;--pri:#c0392b;--pri2:#e0554a;--gold:#d9a521;--line:#eadfce;--err:#b42318;--snow:#bcd3e0;--shadow:0 10px 28px rgba(80,40,20,.12);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1614;--card:#2a211e;--ink:#f3ebe4;--muted:#b3a69c;--pri:#e0554a;--line:#40332e;--err:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1c1614;--card:#2a211e;--ink:#f3ebe4;--muted:#b3a69c;--pri:#e0554a;--line:#40332e;--err:#ff8a80;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16110f;--bg2:#12251c;--card:#241c19;--ink:#f3ebe4;--muted:#b3a69c;--pri:#d94a3d;--pri2:#ef6a5e;--gold:#f0c24a;--line:#40332e;--err:#ff8a80;--snow:#ffffff;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16110f;--bg2:#12251c;--card:#241c19;--ink:#f3ebe4;--muted:#b3a69c;--pri:#d94a3d;--pri2:#ef6a5e;--gold:#f0c24a;--line:#40332e;--err:#ff8a80;--snow:#ffffff;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
-header{text-align:center;margin:12px 0 20px}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}
+body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(900px 420px at 50% -8%,var(--bg2),transparent 70%),var(--bg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:24px 16px 56px}
+header{text-align:center;margin:8px 0 22px}
+.icon{width:76px;height:76px;margin:0 auto 6px;filter:drop-shadow(0 6px 8px rgba(120,30,20,.25));animation:float 3.2s ease-in-out infinite}
+h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:0 0 10px}
+h1::after{content:"";display:block;width:84px;height:3px;margin:10px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h2{font:700 19px Georgia,serif;margin:0 0 12px}
 .muted{color:var(--muted);margin:4px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 18px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:repeating-linear-gradient(135deg,var(--pri) 0 10px,#fff 10px 20px)}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
-input,select,textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
-button{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:4px 6px 0 0}
-button.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:4px 6px 0 0;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{color:#fff;border-color:var(--pri);background:linear-gradient(180deg,var(--pri2),var(--pri));box-shadow:0 3px 8px rgba(192,57,43,.35)}
 button.ghost{color:var(--muted)}
 .err{color:var(--err);min-height:1em}
-.big{font-size:32px;font-weight:700;text-align:center;margin:8px 0}
+.big{font:700 34px/1.2 Georgia,serif;color:var(--pri);text-align:center;margin:10px 0}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 .codes{list-style:none;padding:0;margin:0 0 8px}
-.codes li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-code{font-size:16px;letter-spacing:2px}
-#lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;font-size:13px;padding:4px 10px}
+.codes li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+code{font-size:16px;letter-spacing:2px;background:var(--bg);padding:2px 10px;border-radius:8px;border:1px solid var(--line)}
+#lang{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;font-size:13px;padding:4px 10px}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow span{position:absolute;top:-30px;color:var(--snow);animation:fall linear infinite}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:burst 1.2s ease-out forwards}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes burst{40%{transform:translate(var(--x),var(--y))}to{transform:translate(var(--x),calc(var(--y) + 280px)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="snow" aria-hidden="true"></div>
 <button id="lang">PT</button>
 <main id="app"></main>
 <script>
@@ -52,7 +69,8 @@ function codesView(id){const c=getC()[id],g=W.find(x=>x.id===id);if(!g)return'';
 async function key(n,p,salt){const m=await crypto.subtle.importKey('raw',enc.encode(n.trim().toLowerCase()+'|'+p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(salt),iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(n,p,salt,txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(n,p,salt),enc.encode(txt));return [b64(iv),b64(ct)]}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const head=(ti,no)=>`<header><h1>🎁 ${esc(ti||t('name'))}</h1>${no?`<p class="muted">${esc(no)}</p>`:''}</header>`;
+const ICON='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="28" width="44" height="30" rx="3" fill="#c0392b"/><rect x="10" y="28" width="12" height="30" rx="3" fill="#a52f23"/><rect x="7" y="21" width="50" height="11" rx="3" fill="#dd4b3c"/><rect x="28" y="21" width="8" height="37" fill="#f4c542"/><path d="M32 21C24 4 9 11 18 21Z" fill="#f4c542"/><path d="M32 21C40 4 55 11 46 21Z" fill="#e0a82e"/><circle cx="32" cy="21" r="4.5" fill="#f9d66b"/></svg>';
+const head=(ti,no)=>`<header><div class="icon">${ICON}</div><h1>${esc(ti||t('name'))}</h1>${no?`<p class="muted">${esc(no)}</p>`:''}</header>`;
 const url=id=>location.href.split('#')[0]+'#'+id;
 
 async function load(){
@@ -117,13 +135,16 @@ async function doReveal(g){
   try{
     const [iv,ct]=g.blobs[n];
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(iv)},await key(n,p,g.salt),ub(ct));
-    r.innerHTML=`<p class="muted">${t('gives')}</p><p class="big">${esc(new TextDecoder().decode(pt))}</p><button id="hide" class="ghost">${t('hide')}</button>`;
-    $('#pin').value='';$('#hide').onclick=()=>{r.innerHTML=''};
+    r.innerHTML=`<p class="muted">${t('gives')}</p><p class="big pop">${esc(new TextDecoder().decode(pt))}</p><button id="hide" class="ghost">${t('hide')}</button>`;
+    $('#pin').value='';$('#hide').onclick=()=>{r.innerHTML=''};confetti();
   }catch(e){r.innerHTML=`<p class="err">${t('wrong')}</p>`}
 }
 $('#lang').onclick=()=>{L=L==='en'?'pt':'en';$('#lang').textContent=L==='en'?'PT':'EN';render()};
 $('#lang').textContent=L==='en'?'PT':'EN';
 addEventListener('hashchange',render);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function confetti(){const box=$('#res');if(!box||calm)return;box.style.position='relative';const cols=['#c0392b','#f4c542','#2e8b57','#ffffff','#ef6a5e'];for(let i=0;i<36;i++){const c=document.createElement('span');c.className='cf';c.style.cssText=`--x:${(Math.random()-.5)*320}px;--y:${-60-Math.random()*140}px;--r:${Math.random()*720}deg;background:${cols[i%5]};left:50%;top:50px;animation-delay:${Math.random()*.1}s`;box.appendChild(c);setTimeout(()=>c.remove(),1500)}}
+if(!calm){const sn=$('#snow');for(let i=0;i<26;i++){const f=document.createElement('span');f.textContent='❄';f.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*14}px;opacity:${.4+Math.random()*.5};animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*14}s`;sn.appendChild(f)}}
 load();
 </script>
 </body>
